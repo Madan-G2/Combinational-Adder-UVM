@@ -70,6 +70,9 @@ class driver extends uvm_driver#(transaction);
         aif.a <= t.a;
         aif.b <= t.b;
         `uvm_info("DRV",$sformatf("trigger DUT a:%d, b=%d",t.a,t.b),UVM_NONE);
+        #10;   // hold the transaction stable for a full monitor sample window —
+               // without this the driver outran the monitor and most
+               // transactions were overwritten before ever being observed
         seq_item_port.item_done();
       end
   endtask
@@ -220,7 +223,8 @@ endfunction
 virtual task run_phase(uvm_phase phase);
    phase.raise_objection(this);
    gen.start(e.a.seqr);
-   #50;
+   #110;   // 10 transactions x 10ns driver/monitor window, plus margin —
+           // #50 previously cut the run short before all items were checked
    phase.drop_objection(this);
 endtask
 endclass
