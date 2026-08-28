@@ -222,9 +222,13 @@ endfunction
  
 virtual task run_phase(uvm_phase phase);
    phase.raise_objection(this);
-   gen.start(e.a.seqr);
-   #110;   // 10 transactions x 10ns driver/monitor window, plus margin —
-           // #50 previously cut the run short before all items were checked
+   gen.start(e.a.seqr);   // blocks until all 10 items are driven (now ~100ns
+                          // with the driver's #10 pacing), so only a small
+                          // margin is needed here for the final monitor
+                          // sample to settle — not another full sequence's
+                          // worth of time (a prior #110 here re-sampled the
+                          // stale last transaction 11 extra times)
+   #15;
    phase.drop_objection(this);
 endtask
 endclass
